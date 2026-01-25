@@ -1,0 +1,125 @@
+Slide 1: Title Slide
+--------------------------------------------------
+*   **Project Title:** Sentiment Analysis of Amazon Fine Food Reviews
+*   **Subtitle:** A Comprehensive Data Science Approach
+*   **Presenter:** [Your Name/Group Name]
+
+Slide 2: Topic & Introduction
+--------------------------------------------------
+*   **Topic:** Natural Language Processing (NLP) and Exploratory Data Analysis (EDA) on E-commerce Data.
+*   **Introduction:**
+    *   In the e-commerce era, customer feedback is critical.
+    *   We are analyzing the "Amazon Fine Food Reviews" dataset.
+    *   Goal: Extract insights, understand data distribution, and prepare for sentiment classification.
+
+Slide 3: Problem Statement
+--------------------------------------------------
+*   **The Challenge:**
+    *   Manual analysis of 500,000+ reviews is impossible.
+    *   Need to automate sentiment detection (Positive/Negative/Neutral).
+    *   Need to identify key features driving customer satisfaction.
+*   **Objective:** Perform rigorous data cleaning, EDA, and apply sentiment analysis models (VADER, BERT, RoBERTa) to classify reviews.
+
+Slide 4: Data Source & Description
+--------------------------------------------------
+*   **Source:** Kaggle - Amazon Fine Food Reviews
+*   **Link:** https://www.kaggle.com/datasets/snap/amazon-fine-food-reviews
+*   **Details:**
+    *   ~500,000 reviews up to October 2012.
+    *   Includes: ProductID, UserID, ProfileName, Helpfulness, Score, Time, Summary, Text.
+*   **Data Type:** Mixed (Structured Metadata + Unstructured Text).
+
+Slide 5: Reading the Dataset
+--------------------------------------------------
+*   **Action:** Loading the CSV file into a Pandas DataFrame.
+*   **Code:**
+    ```python
+    import pandas as pd
+    reviews_df = pd.read_csv(r"C:\Reviews.csv")
+    ```
+*   **[SCREENSHOT: Code cell showing `pd.read_csv` and successful load]**
+
+Slide 6: Previewing Data - Head (First 3 Rows)
+--------------------------------------------------
+*   **Objective:** Inspection of the top of the dataset.
+*   **Action:** Checking the first 3 rows to verify data integrity.
+*   **Code:**
+    ```python
+    display(reviews_df.head(3))
+    ```
+*   **[SCREENSHOT: Output table showing the first 3 rows with columns Id, ProductId, UserId, etc.]**
+
+Slide 7: Previewing Data - Tail (Last 3 Rows)
+--------------------------------------------------
+*   **Objective:** Inspection of the bottom of the dataset.
+*   **Action:** Checking the last 3 rows to confirm complete loading.
+*   **Code:**
+    ```python
+    display(reviews_df.tail(3))
+    ```
+*   **[SCREENSHOT: Output table showing the last 3 rows]**
+
+Slide 8: Merging Datasets
+--------------------------------------------------
+*   **Context:** (Note: In this specific analysis, we primarily worked with a single 'Reviews.csv' file. If additional merging was performed, e.g., with VADER results, it would be detailed here.)
+*   **Action:** Merging Sentiment Scores with Original Data (Example).
+*   **Code:**
+    ```python
+    vaders = pd.DataFrame(list(sentiment_scores))
+    vaders['Id'] = reviews_head['Id']
+    vaders = vaders.merge(reviews_head, how='left')
+    ```
+*   **[SCREENSHOT: Code showing merge operation or note stating "Single Dataset Used"]**
+
+Slide 9: Descriptive Analysis - Overview
+--------------------------------------------------
+*   **Shape:** (568,454 Rows, 10 Columns)
+    *   `print(reviews_df.shape)`
+*   **Columns:** Id, ProductId, UserId, ProfileName, HelpfulnessNumerator/Denominator, Score, Time, Summary, Text.
+*   **Feature Identification:**
+    *   *Quantitative:* Score (1-5), HelpfulnessNumerator, HelpfulnessDenominator, Time.
+    *   *Qualitative:* Text, Summary, ProfileName, ProductId, UserId.
+*   **Statistical Summary:**
+    *   `reviews_df.describe()`
+    *   Shows Mean Score (~4.18), Standard Deviation, etc.
+*   **Info:**
+    *   `reviews_df.info()`
+    *   Data types: int64, object.
+    *   Memory usage check.
+*   **[SCREENSHOT: Output of `df.shape`, `df.info()`, and `df.describe()`]**
+
+Slide 10: Exploratory Data Analysis (EDA) - Visuals
+--------------------------------------------------
+*   **Histogram:** Distribution of 'Score'.
+    *   Observation: Highly skewed towards 5-star reviews (imbalanced dataset).
+    *   **[SCREENSHOT: Histogram plot of 'Score']**
+*   **Scatter Plot:** HelpfulnessNumerator vs. HelpfulnessDenominator.
+    *   Observation: Linear relationship (mostly).
+    *   **[SCREENSHOT: Scatter plot]**
+*   **Heatmap:** Correlation Matrix.
+    *   Observation: Correlation between different numeric features.
+    *   **[SCREENSHOT: Seaborn Heatmap]**
+*   **Boxplot:**
+    *   Visualizing spread of 'Score' and 'Time'.
+    *   **[SCREENSHOT: Boxplot of numeric columns]**
+
+Slide 11: Outlier Detection
+--------------------------------------------------
+*   **Method:** Interquartile Range (IQR).
+*   **Logic:**
+    *   Calculate Q1 (25%) and Q3 (75%).
+    *   Find IQR = Q3 - Q1.
+    *   Outliers < (Q1 - 1.5 * IQR) or > (Q3 + 1.5 * IQR).
+*   **Application:** Applied to 'Score', 'Time', 'Helpfulness'.
+*   **Code:**
+    ```python
+    Q1 = df['Score'].quantile(0.25)
+    Q3 = df['Score'].quantile(0.75)
+    # ... calculation ...
+    ```
+*   **[SCREENSHOT: Code output showing count of outliers detected]**
+
+Slide 12: Conclusion & Next Steps
+--------------------------------------------------
+*   **Summary:** Data is cleaned and explored. Skewness in positive reviews identified.
+*   **Next Steps:** Proceed to Deep Learning models (BERT/RoBERTa) for nuanced sentiment detection.

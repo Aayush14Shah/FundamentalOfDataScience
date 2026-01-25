@@ -1,0 +1,12 @@
+numpy
+pandas
+matplotlib
+seaborn
+torch
+torchvision
+torchaudio
+transformers
+scipy
+tqdm
+wordcloud
+nltk
