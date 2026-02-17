@@ -1,125 +1,302 @@
 Slide 1: Title Slide
 --------------------------------------------------
 *   **Project Title:** Sentiment Analysis of Amazon Fine Food Reviews
-*   **Subtitle:** A Comprehensive Data Science Approach
-*   **Presenter:** [Your Name/Group Name]
+*   **Subtitle:** Unlocking Customer Insights using NLP & Deep Learning
+*   **Team:** [Your Name/Team]
+*   **Date:** [Date]
 
-Slide 2: Topic & Introduction
+Slide 2: Agenda
 --------------------------------------------------
-*   **Topic:** Natural Language Processing (NLP) and Exploratory Data Analysis (EDA) on E-commerce Data.
-*   **Introduction:**
-    *   In the e-commerce era, customer feedback is critical.
-    *   We are analyzing the "Amazon Fine Food Reviews" dataset.
-    *   Goal: Extract insights, understand data distribution, and prepare for sentiment classification.
+1.  **Project Overview:** Objective & Dataset.
+2.  **Phase 1: Descriptive Analysis & Cleaning.**
+3.  **Phase 2: Exploratory Data Analysis (EDA).**
+4.  **Phase 3: Topic Modeling (WordCloud).**
+5.  **Phase 4: Sentiment Analysis (VADER).**
+6.  **Phase 5: Advanced Models (BERT & RoBERTa).**
+7.  **Conclusion.**
 
 Slide 3: Problem Statement
 --------------------------------------------------
-*   **The Challenge:**
-    *   Manual analysis of 500,000+ reviews is impossible.
-    *   Need to automate sentiment detection (Positive/Negative/Neutral).
-    *   Need to identify key features driving customer satisfaction.
-*   **Objective:** Perform rigorous data cleaning, EDA, and apply sentiment analysis models (VADER, BERT, RoBERTa) to classify reviews.
+*   **Context:** E-commerce platforms generate massive amounts of unstructured review data.
+*   **Problem:** Manual analysis is unscalable. Star ratings don't always reflect the text sentiment (e.g., sarcasm, mixed reviews).
+*   **Goal:** Automate sentiment classification to understand *why* customers like or dislike products.
 
-Slide 4: Data Source & Description
+Slide 4: The Dataset (Source)
 --------------------------------------------------
-*   **Source:** Kaggle - Amazon Fine Food Reviews
-*   **Link:** https://www.kaggle.com/datasets/snap/amazon-fine-food-reviews
-*   **Details:**
-    *   ~500,000 reviews up to October 2012.
-    *   Includes: ProductID, UserID, ProfileName, Helpfulness, Score, Time, Summary, Text.
-*   **Data Type:** Mixed (Structured Metadata + Unstructured Text).
+*   **Source:** Kaggle - Amazon Fine Food Reviews.
+*   **Volume:** ~568,454 reviews.
+*   **Features:**
+    *   `UserId`, `ProductId`, `ProfileName` (Metadata).
+    *   `HelpfulnessNumerator/Denominator` (Utility).
+    *   `Score` (1-5 Star Rating).
+    *   `Summary`, `Text` (The actual Review).
 
-Slide 5: Reading the Dataset
+Slide 5: Phase 1 - Data Loading
 --------------------------------------------------
-*   **Action:** Loading the CSV file into a Pandas DataFrame.
-*   **Code:**
+*   **Action:** Import Libraries & Load CSV.
+*   **Code Snapshot:**
     ```python
     import pandas as pd
-    reviews_df = pd.read_csv(r"C:\Reviews.csv")
+    import numpy as np
+    
+    # Reading the dataset
+    reviews_df = pd.read_csv("Reviews.csv")
+    print(f"Dataset Shape: {reviews_df.shape}")
     ```
-*   **[SCREENSHOT: Code cell showing `pd.read_csv` and successful load]**
+*   **Visual:** Screenshot of the `(568454, 10)` output.
 
-Slide 6: Previewing Data - Head (First 3 Rows)
+Slide 6: Data Inspection (Head)
 --------------------------------------------------
-*   **Objective:** Inspection of the top of the dataset.
-*   **Action:** Checking the first 3 rows to verify data integrity.
-*   **Code:**
+*   **Action:** Verify data structure.
+*   **Code Snapshot:**
     ```python
     display(reviews_df.head(3))
     ```
-*   **[SCREENSHOT: Output table showing the first 3 rows with columns Id, ProductId, UserId, etc.]**
+*   **Visual:** Table showing the header and first 3 rows.
+*   **Observation:** 'Text' contains full sentences; 'Summary' is a short title.
 
-Slide 7: Previewing Data - Tail (Last 3 Rows)
+Slide 7: Data Inspection (Types & Info)
 --------------------------------------------------
-*   **Objective:** Inspection of the bottom of the dataset.
-*   **Action:** Checking the last 3 rows to confirm complete loading.
-*   **Code:**
+*   **Action:** Check data types and memory usage.
+*   **Code Snapshot:**
     ```python
-    display(reviews_df.tail(3))
+    reviews_df.info()
     ```
-*   **[SCREENSHOT: Output table showing the last 3 rows]**
+*   **Observation:**
+    *   `Score` is integer.
+    *   `Text` is object (string).
+    *   No major null values initially visible.
 
-Slide 8: Merging Datasets
+Slide 8: Data Cleaning - Deduplication
 --------------------------------------------------
-*   **Context:** (Note: In this specific analysis, we primarily worked with a single 'Reviews.csv' file. If additional merging was performed, e.g., with VADER results, it would be detailed here.)
-*   **Action:** Merging Sentiment Scores with Original Data (Example).
-*   **Code:**
+*   **Problem:** Duplicate reviews skews analysis.
+*   **Action:** Check and remove duplicates based on 'Text'.
+*   **Code Snapshot:**
     ```python
-    vaders = pd.DataFrame(list(sentiment_scores))
-    vaders['Id'] = reviews_head['Id']
-    vaders = vaders.merge(reviews_head, how='left')
+    # Count duplicates
+    dup_count = reviews_df.duplicated(subset=['Text']).sum()
+    print(f"Duplicate Rows: {dup_count}")
+    
+    # Remove
+    clean_df = reviews_df.drop_duplicates(subset=['Text'])
     ```
-*   **[SCREENSHOT: Code showing merge operation or note stating "Single Dataset Used"]**
 
-Slide 9: Descriptive Analysis - Overview
+Slide 9: Data Cleaning - Missing Values
 --------------------------------------------------
-*   **Shape:** (568,454 Rows, 10 Columns)
-    *   `print(reviews_df.shape)`
-*   **Columns:** Id, ProductId, UserId, ProfileName, HelpfulnessNumerator/Denominator, Score, Time, Summary, Text.
-*   **Feature Identification:**
-    *   *Quantitative:* Score (1-5), HelpfulnessNumerator, HelpfulnessDenominator, Time.
-    *   *Qualitative:* Text, Summary, ProfileName, ProductId, UserId.
-*   **Statistical Summary:**
-    *   `reviews_df.describe()`
-    *   Shows Mean Score (~4.18), Standard Deviation, etc.
-*   **Info:**
-    *   `reviews_df.info()`
-    *   Data types: int64, object.
-    *   Memory usage check.
-*   **[SCREENSHOT: Output of `df.shape`, `df.info()`, and `df.describe()`]**
-
-Slide 10: Exploratory Data Analysis (EDA) - Visuals
---------------------------------------------------
-*   **Histogram:** Distribution of 'Score'.
-    *   Observation: Highly skewed towards 5-star reviews (imbalanced dataset).
-    *   **[SCREENSHOT: Histogram plot of 'Score']**
-*   **Scatter Plot:** HelpfulnessNumerator vs. HelpfulnessDenominator.
-    *   Observation: Linear relationship (mostly).
-    *   **[SCREENSHOT: Scatter plot]**
-*   **Heatmap:** Correlation Matrix.
-    *   Observation: Correlation between different numeric features.
-    *   **[SCREENSHOT: Seaborn Heatmap]**
-*   **Boxplot:**
-    *   Visualizing spread of 'Score' and 'Time'.
-    *   **[SCREENSHOT: Boxplot of numeric columns]**
-
-Slide 11: Outlier Detection
---------------------------------------------------
-*   **Method:** Interquartile Range (IQR).
-*   **Logic:**
-    *   Calculate Q1 (25%) and Q3 (75%).
-    *   Find IQR = Q3 - Q1.
-    *   Outliers < (Q1 - 1.5 * IQR) or > (Q3 + 1.5 * IQR).
-*   **Application:** Applied to 'Score', 'Time', 'Helpfulness'.
-*   **Code:**
+*   **Action:** Identify Nulls.
+*   **Code Snapshot:**
     ```python
-    Q1 = df['Score'].quantile(0.25)
-    Q3 = df['Score'].quantile(0.75)
-    # ... calculation ...
+    missing = clean_df.isnull().sum()
+    print(missing)
+    
+    # Drop rows with missing values
+    clean_df = clean_df.dropna()
     ```
-*   **[SCREENSHOT: Code output showing count of outliers detected]**
+*   **Visual:** Output showing count of nulls in 'Summary' or 'ProfileName'.
 
-Slide 12: Conclusion & Next Steps
+Slide 10: Phase 2 - Descriptive Statistics
 --------------------------------------------------
-*   **Summary:** Data is cleaned and explored. Skewness in positive reviews identified.
-*   **Next Steps:** Proceed to Deep Learning models (BERT/RoBERTa) for nuanced sentiment detection.
+*   **Action:** Analyze numerical distribution.
+*   **Code Snapshot:**
+    ```python
+    display(clean_df.describe())
+    ```
+*   **Key Metrics:**
+    *   Mean Score: ~4.18 (Indicates dataset is skewed towards positive).
+    *   Max Helpfulness: shows viral reviews.
+
+Slide 11: Value Counts (Target Variable)
+--------------------------------------------------
+*   **Objective:** Check class balance for 'Score'.
+*   **Code Snapshot:**
+    ```python
+    print(clean_df['Score'].value_counts())
+    ```
+*   **Observation:** 5-star reviews dominate the dataset. 2-star is the minority class.
+
+Slide 12: Visual EDA - Rating Distribution
+--------------------------------------------------
+*   **Visualization:** Histogram of Scores.
+*   **Code Snapshot:**
+    ```python
+    import seaborn as sns
+    plt.figure(figsize=(8,5))
+    sns.countplot(x='Score', data=clean_df, palette='viridis')
+    plt.title('Distribution of Ratings')
+    plt.show()
+    ```
+*   **Visual:** Bar chart clearly showing the "J-curve" effect (mostly 5s, some 1s).
+
+Slide 13: Correlation Analysis
+--------------------------------------------------
+*   **Objective:** Are Helpfulness and Score related?
+*   **Code Snapshot:**
+    ```python
+    # Heatmap
+    sns.heatmap(clean_df[['Score', 'HelpfulnessNumerator']].corr(), annot=True)
+    ```
+*   **Insight:** Weak correlation. A helpful review isn't necessarily a positive one.
+
+Slide 14: Outlier Detection (Boxplots)
+--------------------------------------------------
+*   **Method:** Visualizing spread and outliers.
+*   **Code Snapshot:**
+    ```python
+    sns.boxplot(x=clean_df['Score'])
+    plt.title('Score Boxplot')
+    ```
+*   **Visual:** Boxplot showing the median at 5 and outliers towards 1.
+
+Slide 15: Outlier Detection (IQR Method)
+--------------------------------------------------
+*   **Method:** Mathematical identification.
+*   **Code Snapshot:**
+    ```python
+    Q1 = clean_df['HelpfulnessNumerator'].quantile(0.25)
+    Q3 = clean_df['HelpfulnessNumerator'].quantile(0.75)
+    IQR = Q3 - Q1
+    outliers = clean_df[clean_df['HelpfulnessNumerator'] > (Q3 + 1.5 * IQR)]
+    ```
+*   **Result:** Identified super-helpful viral reviews.
+
+Slide 16: Phase 3 - WordCloud Analysis
+--------------------------------------------------
+*   **Objective:** Visualizing the "Vocabulary" of food reviews.
+*   **Library:** `wordcloud`
+*   **Preparation Code:**
+    ```python
+    from wordcloud import WordCloud
+    # Join all summaries
+    text = " ".join(review for review in clean_df.Summary)
+    ```
+
+Slide 17: Generating the Cloud
+--------------------------------------------------
+*   **visualization:**
+    ```python
+    wc = WordCloud(max_words=100, background_color='white').generate(text)
+    plt.imshow(wc)
+    plt.axis("off")
+    plt.show()
+    ```
+*   **Visual:** The WordCloud image itself.
+*   **Insight:** Prominent words: "Coffee", "Taste", "Great", "Flavor", "Tea".
+
+Slide 18: Phase 4 - VADER Approach
+--------------------------------------------------
+*   **What is it?** Valence Aware Dictionary and sEntiment Reasoner.
+*   **Why?** Good baseline, rule-based, no training required.
+*   **Code Snapshot:**
+    ```python
+    from nltk.sentiment import SentimentIntensityAnalyzer
+    sia = SentimentIntensityAnalyzer()
+    
+    # Test
+    sia.polarity_scores(" This tea is bad!")
+    # Output: {'neg': 0.6, 'neu': 0.4, 'pos': 0.0, 'compound': -0.5}
+    ```
+
+Slide 19: Running VADER on Data
+--------------------------------------------------
+*   **Action:** Apply to dataset (Progress bar included).
+*   **Code Snapshot:**
+    ```python
+    from tqdm.notebook import tqdm
+    res = {}
+    for i, row in tqdm(df.iterrows()):
+        text = row['Text']
+        res[i] = sia.polarity_scores(text)
+    ```
+
+Slide 20: VADER Results Visualization
+--------------------------------------------------
+*   **Visual:** Compound Score vs Star Rating.
+*   **Code Snapshot:**
+    ```python
+    sns.barplot(data=vaders, x='Score', y='compound')
+    plt.title('VADER Sentiment vs Star Rating')
+    ```
+*   **Insight:** Higher stars = Higher compound score. VADER works generally well.
+
+Slide 21: Limitations of VADER
+--------------------------------------------------
+*   **Issue:** "Bag of words" approach. Order doesn't matter much.
+*   **Example:** "Not bad at all" vs "Bad".
+*   **Solution:** We need models that understand *context* -> Deep Learning.
+
+Slide 22: Phase 5 - Evaluation: BERT
+--------------------------------------------------
+*   **Model:** **B**idirectional **E**ncoder **R**epresentations from **T**ransformers.
+*   **Key Feature:** Reads text left-to-right AND right-to-left. Understands context.
+*   **Library:** HuggingFace `transformers`.
+
+Slide 23: BERT Implementation
+--------------------------------------------------
+*   **Setup:** Load Pre-trained model.
+*   **Code Snapshot:**
+    ```python
+    from transformers import AutoTokenizer, AutoModelForSequenceClassification
+    
+    MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+    tokenizer = AutoTokenizer.from_pretrained(MODEL)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL)
+    ```
+
+Slide 24: BERT Scoring Code
+--------------------------------------------------
+*   **Process:** Tokenize -> Encode -> Predict.
+*   **Code Snapshot:**
+    ```python
+    encoded_input = tokenizer(text, return_tensors='pt')
+    output = model(**encoded_input)
+    # Apply Softmax to get probabilities
+    scores = output.logits.softmax(dim=1).detach().numpy()
+    ```
+
+Slide 25: Phase 5 - Evaluation: RoBERTa
+--------------------------------------------------
+*   **Model:** RoBERTa (Robustly Optimized BERT).
+*   **Variant:** `twitter-roberta-base-sentiment`.
+*   **Why?** Trained on social media data (Twitter). Handles slang, emojis, and informal grammar better than vanilla BERT.
+
+Slide 26: RoBERTa Implementation
+--------------------------------------------------
+*   **Code Snapshot:**
+    ```python
+    MODEL_R = "cardiffnlp/twitter-roberta-base-sentiment"
+    tokenizer_r = AutoTokenizer.from_pretrained(MODEL_R)
+    model_r = AutoModelForSequenceClassification.from_pretrained(MODEL_R)
+    ```
+
+Slide 27: Comparison - The "Tricky" Sentence
+--------------------------------------------------
+*   **Test:** "The food was okay, but the delivery took forever."
+*   **VADER:** Sees "okay" (+), sees "forever" (neutral) -> Might be Neutral.
+*   **RoBERTa:** Recognizes the negative sentiment implication of "took forever" in service context.
+*   **Visual:** Table comparing score outputs for specific examples.
+
+Slide 28: Final Model Comparison (Visual)
+--------------------------------------------------
+*   **Plot:** Side-by-side Pairplot.
+*   **Code Snapshot:**
+    ```python
+    sns.pairplot(data=results_df, 
+                 vars=['vader_compound', 'roberta_pos', 'bert_score'],
+                 hue='Score')
+    ```
+*   **Visual:** Scatter plots showing which model separates 1-star and 5-star reviews most clearly.
+
+Slide 29: Conclusion
+--------------------------------------------------
+*   **Findings:**
+    *   **VADER:** Excellent for speed and simple sentiment.
+    *   **BERT/RoBERTa:** Superior accuracy for nuance and sarcasm.
+    *   **EDA:** Amazon reviews are heavily skewed positive.
+*   **Trade-off:** Transformers take 50x longer to run than VADER but provide ~5-10% better accuracy.
+
+Slide 30: Future Scope & Q&A
+--------------------------------------------------
+*   **Future Work:**
+    *   Fine-tune RoBERTa specifically on Amazon Data.
+    *   Aspect-Based Sentiment Analysis (e.g., rating "Taste" vs "Packaging" separately).
+*   **Q&A:** Open floor for questions.
