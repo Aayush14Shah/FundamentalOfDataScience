@@ -1,5 +1,8 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
+if not hasattr(np, 'unicode_'):
+    np.unicode_ = np.str_
 import plotly.express as px
 import plotly.graph_objects as go
 from food_recommendation_system import FoodRecommendationSystem
@@ -166,7 +169,7 @@ st.markdown("""
 @st.cache_resource
 def load_recommendation_system():
     """Load and initialize the recommendation system (cached)"""
-    recommender = FoodRecommendationSystem("Reviews.csv")
+    recommender = FoodRecommendationSystem(r"C:\Reviews.csv")
     
     # Try different sample sizes if the file is too large
     for sample_size in [5000, 3000, 1000]:
