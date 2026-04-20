@@ -265,3 +265,24 @@ if __name__ == "__main__":
                 print(f"   Summary: {product['Summary'][:100]}...")
                 print(f"   Similarity: {product['Similarity']}")
                 print()
+
+"""
+Term Frequency (TF)
+Formula:- No. of repetition of a words in a sentence / Total number of words in a sentence
+"""
+
+"""
+Inverse Document Frequency (IDF)
+Formula:- log(Total number of sentences / No. of sentences containing words)
+"""
+
+"""
+Cosine similarity(ranges between -1 to 1) and cosine distance
+Suppose there are 2 points:- p1 & p2
+-> If the distance between the 2 points increases the similarity descreases
+-> If the distance between the 2 points decreases the similarity increases
+
+cosineDistance = 1 - cosineSimilarity
+-> Cosine-similarity can be represented as ---> cos-sim = cos theta(angle between p1 & p2)
+
+"""
