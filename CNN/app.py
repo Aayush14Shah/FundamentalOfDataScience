@@ -129,6 +129,11 @@ with st.sidebar:
 st.markdown(f"# 🛰️ GeoSentinel")
 st.markdown(f"### {selected}")
 
+# Display data source status
+if "data_type" in st.session_state:
+    color = "#3fb950" if st.session_state.data_type == "REAL" else "#e3b341"
+    st.markdown(f'<span style="background:{color}; color:white; padding:4px 12px; border-radius:12px; font-size:0.8rem; font-weight:bold;">{st.session_state.data_type} DATA</span>', unsafe_allow_html=True)
+
 col_map, col_stats = st.columns([2, 1])
 
 # ── Session state ─────────────────────────────────────────────────────────────
@@ -145,9 +150,11 @@ if run_btn or st.session_state.last_hotspot != selected:
         tiff_path = f"mock_data/{selected.replace(' ', '_').replace('(','').replace(')','').replace('/','_')}.tif"
         os.makedirs("mock_data", exist_ok=True)
 
-        if not os.path.exists(tiff_path):
+        is_real = os.path.exists(tiff_path)
+        if not is_real:
             generate_mock_geotiff(tiff_path, width=256, height=256, bands=3)
-
+        
+        st.session_state.data_type = "REAL" if is_real else "SYNTHETIC"
         image_array, meta = load_geotiff(tiff_path)
 
     with st.spinner("Running CNN inference…"):
