@@ -351,18 +351,6 @@ By working through this project, you'll learn:
 ✅ Jupyter notebooks best practices
 ✅ Handling large datasets efficiently
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/improvement`)
-3. Make your changes and test thoroughly
-4. Commit with clear messages (`git commit -m "Add feature: ..."`)
-5. Push to your branch (`git push origin feature/improvement`)
-6. Open a Pull Request
-
-## 📄 License
-
-This project is open source and available under the MIT License. See LICENSE file for details.
 
 ## 📖 Resources & References
 
